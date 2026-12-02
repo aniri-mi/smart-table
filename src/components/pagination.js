@@ -20,6 +20,7 @@ export const initPagination = (pagination, createPage) => {
           page = Math.min(pageCount || 1, page + 1);
           break;
         case "first":
+        case "reset": // сброс формы — всегда на первую страницу
           page = 1;
           break;
         case "last":
@@ -27,6 +28,7 @@ export const initPagination = (pagination, createPage) => {
           break;
       }
     }
+
     page = Math.min(Math.max(1, page), pageCount || 1);
 
     return Object.assign({}, query, { limit, page });

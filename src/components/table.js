@@ -4,7 +4,6 @@ export function initTable(settings, onAction) {
   const { tableTemplate, rowTemplate, before, after } = settings;
   const root = cloneTemplate(tableTemplate);
 
-  // #1.2
   before.reverse().forEach((subName) => {
     root[subName] = cloneTemplate(subName);
     root.container.prepend(root[subName].container);
@@ -15,10 +14,9 @@ export function initTable(settings, onAction) {
     root.container.append(root[subName].container);
   });
 
-  // #1.3
   root.container.addEventListener("change", () => onAction());
   root.container.addEventListener("reset", () => {
-    setTimeout(onAction);
+    setTimeout(() => onAction({ name: "reset" }), 0);
   });
   root.container.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -26,7 +24,6 @@ export function initTable(settings, onAction) {
   });
 
   const render = (data) => {
-    // #1.1
     const nextRows = data.map((item) => {
       const row = cloneTemplate(rowTemplate);
       Object.keys(item).forEach((key) => {

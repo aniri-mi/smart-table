@@ -18,10 +18,6 @@ export function initFiltering(elements) {
       const input = action.parentElement.querySelector("input");
       if (input) {
         input.value = "";
-        const fieldName = action.dataset.field;
-        if (fieldName in state) {
-          state[fieldName] = "";
-        }
       }
     }
 

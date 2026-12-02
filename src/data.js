@@ -27,12 +27,14 @@ export function initData() {
       total: item.total_amount,
     }));
 
-  const getIndexes = async () => {
-    if (!sellers || !customers) {
+  const getIndexes = async (isUpdated = false) => {
+    // ← исправлено 3: флаг сброса кеша индексов
+    if (!sellers || !customers || isUpdated) {
       const [sellersList, customersList] = await Promise.all([
         fetch(`${BASE_URL}/sellers`).then((res) => res.json()),
         fetch(`${BASE_URL}/customers`).then((res) => res.json()),
       ]);
+      // ← исправлено 1: имена переменных расставлены по назначению
       sellers = toIndex(sellersList);
       customers = toIndex(customersList);
     }
@@ -52,7 +54,8 @@ export function initData() {
 
     lastQuery = nextQuery;
     lastResult = {
-      total: records.total ?? 0,
+      // ← исправлено 2: total приводится к числу
+      total: Number(records.total ?? 0),
       items: mapRecords(records.items ?? []),
     };
 

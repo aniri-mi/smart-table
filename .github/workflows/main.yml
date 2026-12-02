@@ -8,12 +8,8 @@ on:
       - "**"
 env:
   DIR_TESTS: /tmp/tests-smart-table
-<<<<<<< HEAD
   REP_TESTS: https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/tests-sales-bonus
   REPO: ${{ github.event.repository.name }}
-=======
-REP_TESTS: https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/tests-sales-bonus
->>>>>>> origin/main
 jobs:
   tests:
     runs-on: ubuntu-24.04

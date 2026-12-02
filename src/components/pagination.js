@@ -1,9 +1,7 @@
 import { getPages } from "../lib/utils.js";
 
-export const initPagination = (
-  { pages, fromRow, toRow, totalRows },
-  createPage,
-) => {
+export const initPagination = (pagination, createPage) => {
+  const { pages, fromRow, toRow, totalRows } = pagination.elements;
   const pageTemplate = pages.firstElementChild.cloneNode(true);
   pages.firstElementChild.remove();
 

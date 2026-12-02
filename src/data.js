@@ -1,7 +1,5 @@
 const BASE_URL = "https://webinars.webdev.education-services.ru/sp7-api";
 
-// Нормализует ответ /sellers и /customers к виду { [id]: "Имя Фамилия" }.
-// Поддерживает и словарь (как ожидается по заданию), и массив объектов.
 const toIndex = (list) => {
   if (!list) return {};
   if (Array.isArray(list)) {
@@ -28,13 +26,11 @@ export function initData() {
     }));
 
   const getIndexes = async (isUpdated = false) => {
-    // ← исправлено 3: флаг сброса кеша индексов
     if (!sellers || !customers || isUpdated) {
       const [sellersList, customersList] = await Promise.all([
         fetch(`${BASE_URL}/sellers`).then((res) => res.json()),
         fetch(`${BASE_URL}/customers`).then((res) => res.json()),
       ]);
-      // ← исправлено 1: имена переменных расставлены по назначению
       sellers = toIndex(sellersList);
       customers = toIndex(customersList);
     }
@@ -54,7 +50,6 @@ export function initData() {
 
     lastQuery = nextQuery;
     lastResult = {
-      // ← исправлено 2: total приводится к числу
       total: Number(records.total ?? 0),
       items: mapRecords(records.items ?? []),
     };

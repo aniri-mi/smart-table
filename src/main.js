@@ -29,15 +29,9 @@ async function render(action) {
   query = applySorting(query, state, action);
   query = applyPagination(query, state, action);
 
-  try {
-    const { total, items } = await api.getRecords(query);
-    updatePagination(total, query);
-    sampleTable.render(items);
-  } catch (err) {
-    console.error("Failed to load records:", err);
-    updatePagination(0, query);
-    sampleTable.render([]);
-  }
+  const { total, items } = await api.getRecords(query);
+  updatePagination(total, query);
+  sampleTable.render(items);
 }
 
 const sampleTable = initTable(
@@ -62,7 +56,7 @@ const { applyFiltering, updateIndexes } = initFiltering(
 );
 
 const { applyPagination, updatePagination } = initPagination(
-  sampleTable.pagination.elements,
+  sampleTable.pagination,
   (el, page, isCurrent) => {
     const input = el.querySelector("input");
     const label = el.querySelector("span");
@@ -77,14 +71,10 @@ const appRoot = document.querySelector("#app");
 appRoot.appendChild(sampleTable.container);
 
 async function init() {
-  try {
-    const indexes = await api.getIndexes();
-    updateIndexes(sampleTable.filter.elements, {
-      searchBySeller: indexes.sellers,
-    });
-  } catch (err) {
-    console.error("Failed to load indexes:", err);
-  }
+  const indexes = await api.getIndexes();
+  updateIndexes(sampleTable.filter.elements, {
+    searchBySeller: indexes.sellers,
+  });
 }
 
 init().then(() => render());

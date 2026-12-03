@@ -5,7 +5,8 @@ export const initPagination = (pagination, createPage) => {
   const pageTemplate = pages.firstElementChild.cloneNode(true);
   pages.firstElementChild.remove();
 
-  let pageCount = 1;
+  // FIX: явно undefined до первого updatePagination — обрабатываем через fallback
+  let pageCount;
 
   const applyPagination = (query, state, action) => {
     const limit = state.rowsPerPage || 10;
@@ -20,7 +21,7 @@ export const initPagination = (pagination, createPage) => {
           page = Math.min(pageCount || 1, page + 1);
           break;
         case "first":
-        case "reset": // сброс формы — всегда на первую страницу
+        case "reset":
           page = 1;
           break;
         case "last":

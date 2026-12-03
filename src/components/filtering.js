@@ -1,32 +1,34 @@
 export function initFiltering(elements) {
   const updateIndexes = (elements, indexes) => {
     Object.keys(indexes).forEach((elementName) => {
-      if (!elements[elementName]) return;
-      elements[elementName].append(
-        ...Object.values(indexes[elementName]).map((name) => {
-          const option = document.createElement("option");
-          option.value = name;
-          option.textContent = name;
-          return option;
-        }),
-      );
+      const el = elements[elementName];
+      if (!el) return;
+
+      // FIX: сохраняем "пустую" опцию (первую), чтобы не терять плейсхолдер "—",
+      // и заменяем остальные опции — так updateIndexes идемпотентна.
+      const emptyOption = el.querySelector('option[value=""]');
+      const nextOptions = Object.values(indexes[elementName]).map((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        return option;
+      });
+
+      el.replaceChildren(...(emptyOption ? [emptyOption] : []), ...nextOptions);
     });
   };
 
   const applyFiltering = (query, state, action) => {
-    // #4.2 — очистка поля
+    // FIX: очистка поля — сбрасываем DOM-значение у input/select
     if (action && action.name === "clear") {
-      const input = action.parentElement.querySelector("input");
-      if (input) {
-        input.value = "";
-        const fieldName = action.dataset.field;
-        if (fieldName in state) {
-          state[fieldName] = "";
-        }
+      const field = action.parentElement.querySelector("input, select");
+      if (field) {
+        field.value = "";
+        // state здесь больше не мутируем: filter собирается из DOM,
+        // а collectState() прочитает актуальное значение при следующем render.
       }
     }
 
-    // #4.5 — формирование параметров фильтра
     const filter = {};
     Object.keys(elements).forEach((key) => {
       const el = elements[key];

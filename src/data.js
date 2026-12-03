@@ -16,6 +16,17 @@ export function initData() {
   let lastResult;
   let lastQuery;
 
+  // FIX: вынесли запрос индексов в отдельную функцию,
+  // чтобы можно было гарантировать их загрузку внутри getRecords
+  const loadIndexes = async () => {
+    const [sellersList, customersList] = await Promise.all([
+      fetch(`${BASE_URL}/sellers`).then((res) => res.json()),
+      fetch(`${BASE_URL}/customers`).then((res) => res.json()),
+    ]);
+    sellers = toIndex(sellersList);
+    customers = toIndex(customersList);
+  };
+
   const mapRecords = (data) =>
     data.map((item) => ({
       id: item.receipt_id,
@@ -27,17 +38,18 @@ export function initData() {
 
   const getIndexes = async (isUpdated = false) => {
     if (!sellers || !customers || isUpdated) {
-      const [sellersList, customersList] = await Promise.all([
-        fetch(`${BASE_URL}/sellers`).then((res) => res.json()),
-        fetch(`${BASE_URL}/customers`).then((res) => res.json()),
-      ]);
-      sellers = toIndex(sellersList);
-      customers = toIndex(customersList);
+      await loadIndexes();
     }
     return { sellers, customers };
   };
 
   const getRecords = async (query, isUpdated = false) => {
+    // FIX: гарантируем загрузку индексов до маппинга записей.
+    // Раньше при вызове getRecords без getIndexes поля seller/customer были пустыми.
+    if (!sellers || !customers) {
+      await loadIndexes();
+    }
+
     const qs = new URLSearchParams(query);
     const nextQuery = qs.toString();
 

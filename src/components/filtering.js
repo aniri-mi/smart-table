@@ -4,8 +4,7 @@ export function initFiltering(elements) {
       const el = elements[elementName];
       if (!el) return;
 
-      // FIX: сохраняем "пустую" опцию (первую), чтобы не терять плейсхолдер "—",
-      // и заменяем остальные опции — так updateIndexes идемпотентна.
+      // Сохраняем "пустую" опцию (плейсхолдер "—"), чтобы updateIndexes была идемпотентной
       const emptyOption = el.querySelector('option[value=""]');
       const nextOptions = Object.values(indexes[elementName]).map((name) => {
         const option = document.createElement("option");
@@ -18,14 +17,26 @@ export function initFiltering(elements) {
     });
   };
 
+  // FIX: вынесена очистка DOM-полей, чтобы использовать и для clear, и для reset
+  const clearFields = () => {
+    Object.keys(elements).forEach((key) => {
+      const el = elements[key];
+      if (el && ["INPUT", "SELECT"].includes(el.tagName)) {
+        el.value = "";
+      }
+    });
+  };
+
   const applyFiltering = (query, state, action) => {
-    // FIX: очистка поля — сбрасываем DOM-значение у input/select
+    // FIX: обрабатываем и clear (кнопка у поля), и reset (кнопка "Reset all filters")
+    if (action && action.name === "reset") {
+      clearFields();
+    }
+
     if (action && action.name === "clear") {
       const field = action.parentElement.querySelector("input, select");
       if (field) {
         field.value = "";
-        // state здесь больше не мутируем: filter собирается из DOM,
-        // а collectState() прочитает актуальное значение при следующем render.
       }
     }
 

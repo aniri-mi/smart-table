@@ -16,8 +16,6 @@ export function initData() {
   let lastResult;
   let lastQuery;
 
-  // FIX: вынесли запрос индексов в отдельную функцию,
-  // чтобы можно было гарантировать их загрузку внутри getRecords
   const loadIndexes = async () => {
     const [sellersList, customersList] = await Promise.all([
       fetch(`${BASE_URL}/sellers`).then((res) => res.json()),
@@ -44,8 +42,6 @@ export function initData() {
   };
 
   const getRecords = async (query, isUpdated = false) => {
-    // FIX: гарантируем загрузку индексов до маппинга записей.
-    // Раньше при вызове getRecords без getIndexes поля seller/customer были пустыми.
     if (!sellers || !customers) {
       await loadIndexes();
     }

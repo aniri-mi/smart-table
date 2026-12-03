@@ -1,8 +1,6 @@
 import { sortMap } from "../lib/sort.js";
 
 export function initSorting(columns) {
-  // FIX: храним состояние сортировки в замыкании, а не в dataset DOM-кнопок.
-  // Так логика не зависит от побочных эффектов мутации DOM-атрибутов.
   let activeField = null;
   let activeDirection = "none";
 
@@ -11,24 +9,26 @@ export function initSorting(columns) {
       const field = action.dataset.field;
       const direction = sortMap[action.dataset.value];
 
-      if (field === activeField && direction === activeDirection) {
-        // повторный клик по той же колонке с тем же направлением —
-        // сохраняем поведение sortMap (циклический переход)
-      }
-
-      activeField = field;
-      activeDirection = direction;
-
-      // сбрасываем визуальное состояние у остальных колонок
+      // FIX: убран пустой if. Сбрасываем визуальное состояние остальных колонок,
+      // чтобы цикл none -> up -> down -> none оставался корректным при смене колонки.
       columns.forEach((column) => {
         if (column.dataset.field !== field) {
           column.dataset.value = "none";
         }
       });
-      // синхронизируем dataset текущей кнопки с актуальным направлением
       action.dataset.value = direction;
+
+      // FIX: если направление стало "none" — сбрасываем активную сортировку целиком,
+      // чтобы query не содержал устаревший sort при переключении на другую колонку.
+      if (direction === "none") {
+        activeField = null;
+        activeDirection = "none";
+      } else {
+        activeField = field;
+        activeDirection = direction;
+      }
     } else {
-      // восстановление состояния из DOM (например, после reset или первого рендера)
+      // Восстановление состояния из DOM (reset / первый рендер)
       columns.forEach((column) => {
         if (column.dataset.value !== "none") {
           activeField = column.dataset.field;
